@@ -1,6 +1,7 @@
 export { CliError, ConfigError, ApiError, toErrorPayload } from './errors';
 export { requireEnv, getEnv, firstEnv } from './config';
 export { parseJson } from './json';
+export { parseRss, parseXml, type RssFeed, type RssItem } from './xml';
 export {
   HttpClient,
   type HttpClientOptions,

@@ -1,6 +1,6 @@
 # ua-clis — Terminal CLIs for Ukrainian company APIs
 
-A pnpm monorepo of **17 standalone CLIs** wrapping the official APIs of Ukrainian
+A pnpm monorepo of **24 standalone CLIs** wrapping the official APIs of Ukrainian
 platforms (logistics, payments, marketplaces, tenders, open data, jobs), built
 specifically to be driven by **AI agents from a terminal** instead of via MCP.
 
@@ -34,8 +34,27 @@ application that shares one core library, so they all behave identically:
 | `@ua-cli/youcontrol` | `ua-youcontrol`, `ua-yc` | Compliance | `YOUCONTROL_API_KEY`, `YOUCONTROL_BASE_URL` | 4 |
 | `@ua-cli/opendatabot` | `ua-opendatabot`, `ua-odb` | Registries | `OPENDATABOT_API_KEY` | 11 |
 | `@ua-cli/clarity` | `ua-clarity` | Tender analytics | `CLARITY_API_KEY` | 4 |
-| `@ua-cli/jooble` | `ua-jooble` | Jobs | `JOOBLE_API_KEY` | 3 |
 | `@ua-cli/horoshop` | `ua-horoshop` | E-commerce | `HOROSHOP_DOMAIN`, `HOROSHOP_LOGIN`, `HOROSHOP_PASSWORD` | 8 |
+
+### Job-search platforms
+
+Verified against primary sources (see [`WORK-PLATFORMS.md`](WORK-PLATFORMS.md)). Most UA job
+boards have **no** public API; these are the ones with a confirmed official surface.
+
+| Package | Bin(s) | Surface | Env vars | Live-verified |
+|---|---|---|---|---|
+| `@ua-cli/jooble` | `ua-jooble` | REST API | `JOOBLE_API_KEY` | needs key |
+| `@ua-cli/dou` | `ua-dou` | Public RSS | *(none)* | ✅ real data |
+| `@ua-cli/djinni` | `ua-djinni` | Public RSS | *(none)* | ✅ real data |
+| `@ua-cli/layboard` | `ua-layboard` | Public RSS | *(none)* | ✅ real data |
+| `@ua-cli/lobbyx` | `ua-lobbyx` | Open partner JSON | *(none)* | ✅ real data |
+| `@ua-cli/robota` | `ua-robota`, `ua-rua` | Public read API | `ROBOTA_TOKEN` *(opt)* | ⚠️ host Cloudflare-gated (403) |
+| `@ua-cli/careerjet` | `ua-careerjet` | Publisher API | `CAREERJET_API_KEY` | needs key |
+| `@ua-cli/talentua` | `ua-talentua` | Official API | `TALENTUA_API_KEY` | endpoints to confirm |
+
+> Gated platforms that need **your** employer account / partner deal (Work.ua, GRC.ua,
+> HappyMonday) are documented in `WORK-PLATFORMS.md` but not built. OLX «Робота» is covered
+> by `ua-olx` (Partner API v2 supports job adverts).
 
 Each package has its own `README.md` (command table + examples) and `.env.example`.
 
@@ -58,7 +77,7 @@ and `runCli` (bootstraps nest-commander with `--help`/`--version`/error handling
 ```bash
 pnpm install        # link the workspace
 pnpm -r build       # tsc all packages (core first)
-pnpm -r test        # jest all packages (527 tests, mock-only — no network)
+pnpm -r test        # jest all packages (619 tests, mock-only — no network)
 ```
 
 Run a single CLI in dev:
