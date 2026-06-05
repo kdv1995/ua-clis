@@ -1,0 +1,91 @@
+# ua-clis — Terminal CLIs for Ukrainian company APIs
+
+A pnpm monorepo of **17 standalone CLIs** wrapping the official APIs of Ukrainian
+platforms (logistics, payments, marketplaces, tenders, open data, jobs), built
+specifically to be driven by **AI agents from a terminal** instead of via MCP.
+
+Each CLI is a NestJS + [`nest-commander`](https://nest-commander.jaymcdoniel.dev/)
+application that shares one core library, so they all behave identically:
+
+- **JSON on stdout** for results, **JSON on stderr** for errors — composes in shell pipelines.
+- **Stable exit codes**: `0` ok · `1` API error · `2` config error (missing env) · `3` confirmation required.
+- **Lazy auth**: credentials are read only when a command runs, so `--help` works with no env set.
+- **`--confirm` money-guards**: any command that moves money or changes order/listing/shipment state
+  refuses unless `--confirm` is passed (exits `3`).
+- **A generic `call` escape hatch** on every CLI to reach any documented endpoint not yet typed.
+- Add `--raw` to any command for compact single-line JSON.
+
+## The CLIs
+
+| Package | Bin(s) | Category | Env vars | Cmds |
+|---|---|---|---|---|
+| `@ua-cli/novaposhta` | `ua-novaposhta`, `ua-np` | Logistics | `NOVA_POSHTA_API_KEY` | 10 |
+| `@ua-cli/ukrposhta` | `ua-ukrposhta`, `ua-up` | Logistics | `UKRPOSHTA_BEARER`, `UKRPOSHTA_TOKEN` | 11 |
+| `@ua-cli/monobank` | `ua-monobank`, `ua-mono` | Payments | `MONOBANK_TOKEN` | 11 |
+| `@ua-cli/liqpay` | `ua-liqpay` | Payments | `LIQPAY_PUBLIC_KEY`, `LIQPAY_PRIVATE_KEY` | 6 |
+| `@ua-cli/wayforpay` | `ua-wayforpay`, `ua-wfp` | Payments | `WAYFORPAY_MERCHANT_ACCOUNT`, `WAYFORPAY_SECRET_KEY`, `WAYFORPAY_DOMAIN` | 7 |
+| `@ua-cli/portmone` | `ua-portmone` | Payments | `PORTMONE_PAYEE_ID`, `PORTMONE_LOGIN`, `PORTMONE_PASSWORD` | 5 |
+| `@ua-cli/prom` | `ua-prom` | Marketplace | `PROM_API_TOKEN` | 15 |
+| `@ua-cli/rozetka` | `ua-rozetka`, `ua-rz` | Marketplace | `ROZETKA_TOKEN` *or* `ROZETKA_USERNAME`+`ROZETKA_PASSWORD` | 8 |
+| `@ua-cli/olx` | `ua-olx` | Classifieds | `OLX_ACCESS_TOKEN` *or* `OLX_CLIENT_ID`+`OLX_CLIENT_SECRET` | 16 |
+| `@ua-cli/autoria` | `ua-autoria`, `ua-ria` | Auto | `AUTORIA_API_KEY`, `AUTORIA_USER_ID` | 11 |
+| `@ua-cli/dimria` | `ua-dimria`, `ua-dom` | Real estate | `DIMRIA_API_KEY` | 7 |
+| `@ua-cli/prozorro` | `ua-prozorro` | Tenders | *(none — public read)* | 10 |
+| `@ua-cli/youcontrol` | `ua-youcontrol`, `ua-yc` | Compliance | `YOUCONTROL_API_KEY`, `YOUCONTROL_BASE_URL` | 4 |
+| `@ua-cli/opendatabot` | `ua-opendatabot`, `ua-odb` | Registries | `OPENDATABOT_API_KEY` | 11 |
+| `@ua-cli/clarity` | `ua-clarity` | Tender analytics | `CLARITY_API_KEY` | 4 |
+| `@ua-cli/jooble` | `ua-jooble` | Jobs | `JOOBLE_API_KEY` | 3 |
+| `@ua-cli/horoshop` | `ua-horoshop` | E-commerce | `HOROSHOP_DOMAIN`, `HOROSHOP_LOGIN`, `HOROSHOP_PASSWORD` | 8 |
+
+Each package has its own `README.md` (command table + examples) and `.env.example`.
+
+## Layout
+
+```
+packages/
+  core/          @ua-cli/core — shared HttpClient, OutputService, config, errors, runCli bootstrap
+  novaposhta/    reference CLI (canonical pattern)
+  <platform>/    one package per platform, each: src/<svc>.service.ts + src/commands/*.command.ts
+```
+
+`@ua-cli/core` provides: `HttpClient` (fetch-based; query building, timeouts, retry-with-backoff
+on 429/5xx, normalized `ApiError`), `OutputService` (JSON stdout/stderr), `requireEnv`/`getEnv`/
+`firstEnv`/`parseJson`, the error taxonomy (`CliError`/`ConfigError`/`ApiError`), `CoreModule`,
+and `runCli` (bootstraps nest-commander with `--help`/`--version`/error handling).
+
+## Develop
+
+```bash
+pnpm install        # link the workspace
+pnpm -r build       # tsc all packages (core first)
+pnpm -r test        # jest all packages (527 tests, mock-only — no network)
+```
+
+Run a single CLI in dev:
+
+```bash
+node packages/novaposhta/dist/main.js --help
+export NOVA_POSHTA_API_KEY=...   # then:
+node packages/novaposhta/dist/main.js track 59000000000000
+```
+
+Or link the bins globally:
+
+```bash
+cd packages/novaposhta && npm link    # exposes `ua-novaposhta` / `ua-np` on PATH
+```
+
+## Conventions for adding a CLI
+
+Copy `packages/novaposhta` as the template. Keep the contract: provide a configured
+`HttpClient` in `app.module.ts`, read credentials lazily inside **`async`** service methods
+(so missing-env throws become rejected promises), one `@Option` per flag, `--raw` everywhere,
+`--confirm` on every money/state-changing command, and a generic `call` command. Tests are
+mock-only (mock `HttpClient`; unit-test commands by direct instantiation).
+
+## Status & caveats
+
+All 18 packages build clean and pass tests (mock-only). Endpoint paths and request/response
+shapes follow each platform's documented surface; several (Ukrposhta, YouControl, Clarity,
+Portmone) are contract- or Swagger-gated — verify exact paths/auth against the live developer
+portal before production. The `call` command exists precisely to reach methods not yet typed.
