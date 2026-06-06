@@ -1,7 +1,8 @@
 # ua-clis — Terminal CLIs for Ukrainian company APIs
 
-A pnpm monorepo of **24 standalone CLIs** wrapping the official APIs of Ukrainian
-platforms (logistics, payments, marketplaces, tenders, open data, jobs), built
+A pnpm monorepo of **49 standalone CLIs** wrapping the official APIs of Ukrainian
+platforms (logistics, payments, marketplaces, classifieds, auto/realty, tenders,
+open data, government, finance, jobs, SMS/telephony, CRM, fiscal, pharmacy), built
 specifically to be driven by **AI agents from a terminal** instead of via MCP.
 
 Each CLI is a NestJS + [`nest-commander`](https://nest-commander.jaymcdoniel.dev/)
@@ -56,6 +57,43 @@ boards have **no** public API; these are the ones with a confirmed official surf
 > HappyMonday) are documented in `WORK-PLATFORMS.md` but not built. OLX «Робота» is covered
 > by `ua-olx` (Partner API v2 supports job adverts).
 
+### Data · finance · government (no credentials — live-verified)
+
+Discovered via the research in [`DISCOVERY.md`](DISCOVERY.md). All public, no auth, each verified against the real API.
+
+| Package | Bin(s) | What | Live-verified |
+|---|---|---|---|
+| `@ua-cli/nbu` | `ua-nbu` | National Bank UAH exchange rates | ✅ real data |
+| `@ua-cli/privatbank` | `ua-privat` | PrivatBank currency rates (cash/cashless, archive) | ✅ real data |
+| `@ua-cli/opendata` | `ua-opendata` | data.gov.ua CKAN (~80k datasets) | ✅ real data |
+| `@ua-cli/spending` | `ua-spending` | Є-data public funds (contracts/transactions) | ✅ real data |
+| `@ua-cli/nazk` | `ua-nazk` | officials' asset declarations (KYC) | ✅ real data |
+| `@ua-cli/zakaz` | `ua-zakaz` | grocery catalogs/prices (Auchan/METRO/Novus) | ✅ real data |
+| `@ua-cli/whitebit` | `ua-whitebit` | public crypto market data (largest UA exchange) | ✅ real data |
+
+### Business SaaS (self-serve key/account)
+
+| Package | Bin(s) | Category | Env vars |
+|---|---|---|---|
+| `@ua-cli/monobank-personal` | `ua-mono-personal` | personal banking | `MONOBANK_PERSONAL_TOKEN` |
+| `@ua-cli/checkbox` | `ua-checkbox`, `ua-cb` | fiscal (ПРРО) | `CHECKBOX_LOGIN`/`PASSWORD`, `CHECKBOX_LICENSE_KEY` |
+| `@ua-cli/turbosms` | `ua-turbosms`, `ua-sms` | SMS/Viber | `TURBOSMS_TOKEN` |
+| `@ua-cli/smsclub` | `ua-smsclub` | SMS/Viber | `SMSCLUB_TOKEN` |
+| `@ua-cli/smsc` | `ua-smsc` | SMS multichannel | `SMSC_LOGIN`, `SMSC_PASSWORD` |
+| `@ua-cli/sendpulse` | `ua-sendpulse` | email/SMS/chatbots | `SENDPULSE_CLIENT_ID`/`SECRET` |
+| `@ua-cli/serpstat` | `ua-serpstat` | SEO (JSON-RPC) | `SERPSTAT_TOKEN` |
+| `@ua-cli/reteno` | `ua-reteno` | mobile marketing | `RETENO_API_KEY` |
+| `@ua-cli/keycrm` | `ua-keycrm` | e-commerce CRM | `KEYCRM_API_TOKEN` |
+| `@ua-cli/salesdrive` | `ua-salesdrive`, `ua-sd` | e-commerce CRM | `SALESDRIVE_BASE_URL`, `SALESDRIVE_FORM_KEY` |
+| `@ua-cli/remonline` | `ua-remonline` | repair/retail CRM | `REMONLINE_API_KEY` |
+| `@ua-cli/unitalk` | `ua-unitalk` | IP-telephony | `UNITALK_API_KEY` |
+| `@ua-cli/ringostat` | `ua-ringostat` | call tracking | `RINGOSTAT_API_KEY` |
+| `@ua-cli/delivery` | `ua-delivery` | courier (HMAC) | `DELIVERY_PUBLIC_KEY`/`SECRET_KEY` |
+| `@ua-cli/sat` | `ua-sat` | courier | `SAT_API_KEY` |
+| `@ua-cli/dps` | `ua-dps` | tax registers (VAT check) | `DPS_TOKEN` |
+| `@ua-cli/hotline` | `ua-hotline` | price-comparison bids | `HOTLINE_TOKEN` |
+| `@ua-cli/tabletki` | `ua-tabletki` | pharmacy orders | `TABLETKI_LOGIN`/`PASSWORD` |
+
 Each package has its own `README.md` (command table + examples) and `.env.example`.
 
 ## Layout
@@ -77,7 +115,7 @@ and `runCli` (bootstraps nest-commander with `--help`/`--version`/error handling
 ```bash
 pnpm install        # link the workspace
 pnpm -r build       # tsc all packages (core first)
-pnpm -r test        # jest all packages (619 tests, mock-only — no network)
+pnpm -r test        # jest all packages (1127 tests, mock-only — no network)
 ```
 
 Run a single CLI in dev:
