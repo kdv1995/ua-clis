@@ -3,6 +3,10 @@ import { BalanceCommand } from './balance.command';
 import { AddressBooksCommand } from './addressbooks.command';
 import { SmsSendCommand } from './sms-send.command';
 import { CallCommand } from './call.command';
+import { CrmPipelinesCommand } from './crm.command';
+import { EmailCampaignCreateCommand } from './email.command';
+import { SmtpSendCommand } from './smtp.command';
+import { ChatbotSendCommand } from './chatbot.command';
 
 /** Direct-instantiation unit tests: fast, deterministic, no nest-commander runtime. */
 function mocks() {
@@ -109,5 +113,135 @@ describe('CallCommand', () => {
     await expect(
       new CallCommand(api as never, out as never).run(['POST', 'sms/send'], { props: '{bad' }),
     ).rejects.toBeInstanceOf(ConfigError);
+  });
+});
+
+/** Mocks covering the broader, product-prefixed command surface. */
+function productMocks() {
+  const api = {
+    crmPipelines: jest.fn().mockResolvedValue([{ id: 1 }]),
+    createEmailCampaign: jest.fn().mockResolvedValue({ id: 9 }),
+    smtpSend: jest.fn().mockResolvedValue({ result: true }),
+    sendChatbotMessage: jest.fn().mockResolvedValue({ result: true }),
+  };
+  const out = { print: jest.fn(), printError: jest.fn(), info: jest.fn() };
+  return { api, out };
+}
+
+describe('product read commands', () => {
+  it('CrmPipelinesCommand forwards to the service and prints', async () => {
+    const { api, out } = productMocks();
+    await new CrmPipelinesCommand(api as never, out as never).run([], { raw: true });
+    expect(api.crmPipelines).toHaveBeenCalled();
+    expect(out.print).toHaveBeenCalledWith([{ id: 1 }], { raw: true });
+  });
+});
+
+describe('EmailCampaignCreateCommand', () => {
+  it('refuses without --confirm (exit code 3) and does not send', async () => {
+    const { api, out } = productMocks();
+    try {
+      await new EmailCampaignCreateCommand(api as never, out as never).run([], {
+        senderName: 'N',
+        senderEmail: 'e@x.com',
+        subject: 'S',
+        confirm: false,
+      });
+      fail('expected throw');
+    } catch (err) {
+      expect(err).toBeInstanceOf(CliError);
+      expect((err as CliError).exitCode).toBe(3);
+    }
+    expect(api.createEmailCampaign).not.toHaveBeenCalled();
+  });
+
+  it('requires sender-name, sender-email and subject', async () => {
+    const { api, out } = productMocks();
+    await expect(
+      new EmailCampaignCreateCommand(api as never, out as never).run([], {
+        senderName: 'N',
+        confirm: true,
+      }),
+    ).rejects.toBeInstanceOf(ConfigError);
+    expect(api.createEmailCampaign).not.toHaveBeenCalled();
+  });
+
+  it('forwards the typed params when confirmed', async () => {
+    const { api, out } = productMocks();
+    await new EmailCampaignCreateCommand(api as never, out as never).run([], {
+      senderName: 'N',
+      senderEmail: 'e@x.com',
+      subject: 'S',
+      body: '<b>hi</b>',
+      list: '42',
+      confirm: true,
+    });
+    expect(api.createEmailCampaign).toHaveBeenCalledWith({
+      senderName: 'N',
+      senderEmail: 'e@x.com',
+      subject: 'S',
+      body: '<b>hi</b>',
+      listId: '42',
+      name: undefined,
+    });
+  });
+});
+
+describe('SmtpSendCommand', () => {
+  it('refuses without --confirm (exit code 3)', async () => {
+    const { api, out } = productMocks();
+    try {
+      await new SmtpSendCommand(api as never, out as never).run([], {
+        subject: 'S',
+        fromEmail: 'no@reply.com',
+        to: ['u@x.com'],
+        text: 'hi',
+      });
+      fail('expected throw');
+    } catch (err) {
+      expect(err).toBeInstanceOf(CliError);
+      expect((err as CliError).exitCode).toBe(3);
+    }
+    expect(api.smtpSend).not.toHaveBeenCalled();
+  });
+
+  it('requires a body (--html or --text)', async () => {
+    const { api, out } = productMocks();
+    await expect(
+      new SmtpSendCommand(api as never, out as never).run([], {
+        subject: 'S',
+        fromEmail: 'no@reply.com',
+        to: ['u@x.com'],
+        confirm: true,
+      }),
+    ).rejects.toBeInstanceOf(ConfigError);
+  });
+});
+
+describe('ChatbotSendCommand', () => {
+  it('requires --channel before anything else', async () => {
+    const { api, out } = productMocks();
+    await expect(
+      new ChatbotSendCommand(api as never, out as never).run([], {
+        contact: 'c1',
+        text: 'hi',
+        confirm: true,
+      }),
+    ).rejects.toBeInstanceOf(ConfigError);
+    expect(api.sendChatbotMessage).not.toHaveBeenCalled();
+  });
+
+  it('builds a text message object when confirmed', async () => {
+    const { api, out } = productMocks();
+    await new ChatbotSendCommand(api as never, out as never).run([], {
+      channel: 'tg',
+      contact: 'c1',
+      text: 'hi',
+      confirm: true,
+    });
+    expect(api.sendChatbotMessage).toHaveBeenCalledWith('tg', 'c1', {
+      type: 'text',
+      text: 'hi',
+    });
   });
 });

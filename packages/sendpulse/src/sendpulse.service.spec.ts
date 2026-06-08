@@ -150,4 +150,120 @@ describe('SendpulseService', () => {
       );
     await expect(service.balance()).rejects.toMatchObject({ name: 'ApiError', status: 403 });
   });
+
+  it('balance(currency) targets /balance/{currency}', async () => {
+    await service.balance('UAH');
+    expect(http.request).toHaveBeenNthCalledWith(2, {
+      method: 'GET',
+      path: 'balance/UAH',
+      query: {},
+      headers: { Authorization: 'Bearer minted-abc' },
+    });
+  });
+
+  it('createEmailCampaign() base64-encodes the body and uses snake_case keys', async () => {
+    await service.createEmailCampaign({
+      senderName: 'N',
+      senderEmail: 'e@x.com',
+      subject: 'S',
+      body: '<b>hi</b>',
+      listId: '42',
+      name: 'camp',
+    });
+    expect(http.request).toHaveBeenNthCalledWith(2, {
+      method: 'POST',
+      path: 'campaigns',
+      body: {
+        sender_name: 'N',
+        sender_email: 'e@x.com',
+        subject: 'S',
+        body: Buffer.from('<b>hi</b>', 'utf8').toString('base64'),
+        list_id: '42',
+        name: 'camp',
+      },
+      headers: { Authorization: 'Bearer minted-abc' },
+    });
+  });
+
+  it('addToBlacklist() base64-encodes the comma-joined emails', async () => {
+    await service.addToBlacklist(['a@x.com', 'b@y.com'], 'spam');
+    expect(http.request).toHaveBeenNthCalledWith(2, {
+      method: 'POST',
+      path: 'blacklist',
+      body: {
+        emails: Buffer.from('a@x.com,b@y.com', 'utf8').toString('base64'),
+        comment: 'spam',
+      },
+      headers: { Authorization: 'Bearer minted-abc' },
+    });
+  });
+
+  it('smtpSend() base64-encodes html and nests the email object', async () => {
+    await service.smtpSend({
+      subject: 'S',
+      from: { name: 'Brand', email: 'no@reply.com' },
+      to: [{ email: 'u@x.com' }],
+      html: '<p>hi</p>',
+      text: 'hi',
+    });
+    expect(http.request).toHaveBeenNthCalledWith(2, {
+      method: 'POST',
+      path: 'smtp/emails',
+      body: {
+        email: {
+          subject: 'S',
+          from: { name: 'Brand', email: 'no@reply.com' },
+          to: [{ email: 'u@x.com' }],
+          html: Buffer.from('<p>hi</p>', 'utf8').toString('base64'),
+          text: 'hi',
+        },
+      },
+      headers: { Authorization: 'Bearer minted-abc' },
+    });
+  });
+
+  it('crmDeals() POSTs to the crm/v1-prefixed get-list path', async () => {
+    await service.crmDeals({ limit: 5 });
+    expect(http.request).toHaveBeenNthCalledWith(2, {
+      method: 'POST',
+      path: 'crm/v1/deals/get-list',
+      body: { limit: 5 },
+      headers: { Authorization: 'Bearer minted-abc' },
+    });
+  });
+
+  it('eduSchools() GETs the edu/public/v1-prefixed path', async () => {
+    await service.eduSchools();
+    expect(http.request).toHaveBeenNthCalledWith(2, {
+      method: 'GET',
+      path: 'edu/public/v1/schools',
+      query: {},
+      headers: { Authorization: 'Bearer minted-abc' },
+    });
+  });
+
+  it('chatbotFlows() resolves a channel alias to its path prefix', async () => {
+    await service.chatbotFlows('tg');
+    expect(http.request).toHaveBeenNthCalledWith(2, {
+      method: 'GET',
+      path: 'telegram/flows',
+      query: {},
+      headers: { Authorization: 'Bearer minted-abc' },
+    });
+  });
+
+  it('sendChatbotMessage() posts contact_id + message to the channel send path', async () => {
+    await service.sendChatbotMessage('wa', 'c1', { type: 'text', text: 'hi' });
+    expect(http.request).toHaveBeenNthCalledWith(2, {
+      method: 'POST',
+      path: 'whatsapp/contacts/send',
+      body: { contact_id: 'c1', message: { type: 'text', text: 'hi' } },
+      headers: { Authorization: 'Bearer minted-abc' },
+    });
+  });
+
+  it('rejects an unknown chatbot channel before making any request', () => {
+    expect(() => service.chatbotFlows('nope')).toThrow(ApiError);
+    expect(http.request).not.toHaveBeenCalled();
+  });
 });

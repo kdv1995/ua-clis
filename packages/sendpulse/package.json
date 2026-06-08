@@ -1,7 +1,7 @@
 {
   "name": "@ua-cli/sendpulse",
   "version": "0.1.0",
-  "description": "CLI for the SendPulse API (email/SMS/marketing): balance, address books, SMS sending.",
+  "description": "CLI for the full SendPulse API: email, SMTP, SMS, Viber, web push, chatbots, CRM, courses, Automation 360, verifier, pop-ups.",
   "license": "MIT",
   "bin": {
     "ua-sendpulse": "dist/main.js"
