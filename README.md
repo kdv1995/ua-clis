@@ -1,6 +1,6 @@
 # ua-clis — Terminal CLIs for Ukrainian company APIs
 
-A pnpm monorepo of **49 standalone CLIs** wrapping the official APIs of Ukrainian
+A pnpm monorepo of **50 standalone CLIs** wrapping the official APIs of Ukrainian
 platforms (logistics, payments, marketplaces, classifieds, auto/realty, tenders,
 open data, government, finance, jobs, SMS/telephony, CRM, fiscal, pharmacy), built
 specifically to be driven by **AI agents from a terminal** instead of via MCP.
@@ -75,6 +75,7 @@ Discovered via the research in [`DISCOVERY.md`](DISCOVERY.md). All public, no au
 
 | Package | Bin(s) | Category | Env vars |
 |---|---|---|---|
+| `@ua-cli/admtools` | `ua-admtools` | hosting/domains/DNS | `ADMTOOLS_TOKEN` |
 | `@ua-cli/monobank-personal` | `ua-mono-personal` | personal banking | `MONOBANK_PERSONAL_TOKEN` |
 | `@ua-cli/checkbox` | `ua-checkbox`, `ua-cb` | fiscal (ПРРО) | `CHECKBOX_LOGIN`/`PASSWORD`, `CHECKBOX_LICENSE_KEY` |
 | `@ua-cli/turbosms` | `ua-turbosms`, `ua-sms` | SMS/Viber | `TURBOSMS_TOKEN` |
