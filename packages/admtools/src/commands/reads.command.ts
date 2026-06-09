@@ -88,6 +88,116 @@ export class DnsRecordsCommand extends CommandRunner {
   }
 }
 
+@Command({ name: 'hosting-accounts', description: 'List hosting accounts (hosting/account/list).' })
+export class HostingAccountsCommand extends CommandRunner {
+  constructor(private readonly api: AdmtoolsService, private readonly out: OutputService) {
+    super();
+  }
+  async run(_p: string[], o: RawOption): Promise<void> {
+    this.out.print(await this.api.hostingAccounts(), { raw: o.raw });
+  }
+  @Option({ flags: '-r, --raw', description: 'Compact single-line JSON output' })
+  parseRaw(): boolean {
+    return true;
+  }
+}
+
+@Command({ name: 'mail-list', description: 'List mail services (mail/list).' })
+export class MailListCommand extends CommandRunner {
+  constructor(private readonly api: AdmtoolsService, private readonly out: OutputService) {
+    super();
+  }
+  async run(_p: string[], o: RawOption): Promise<void> {
+    this.out.print(await this.api.mailList(), { raw: o.raw });
+  }
+  @Option({ flags: '-r, --raw', description: 'Compact single-line JSON output' })
+  parseRaw(): boolean {
+    return true;
+  }
+}
+
+@Command({ name: 'domain-prices', description: 'Domain registration/transfer/renewal prices (domain/prices).' })
+export class DomainPricesCommand extends CommandRunner {
+  constructor(private readonly api: AdmtoolsService, private readonly out: OutputService) {
+    super();
+  }
+  async run(_p: string[], o: RawOption): Promise<void> {
+    this.out.print(await this.api.domainPrices(), { raw: o.raw });
+  }
+  @Option({ flags: '-r, --raw', description: 'Compact single-line JSON output' })
+  parseRaw(): boolean {
+    return true;
+  }
+}
+
+@Command({
+  name: 'dns-nameservers',
+  description: 'List name servers for a domain (dns/nameservers_list).',
+  arguments: '<domainId>',
+})
+export class DnsNameserversCommand extends CommandRunner {
+  constructor(private readonly api: AdmtoolsService, private readonly out: OutputService) {
+    super();
+  }
+  async run(params: string[], o: RawOption): Promise<void> {
+    const [domainId] = params;
+    if (!domainId) throw new ConfigError('<domainId> is required (from the `domains` command).');
+    this.out.print(await this.api.dnsNameservers(domainId), { raw: o.raw });
+  }
+  @Option({ flags: '-r, --raw', description: 'Compact single-line JSON output' })
+  parseRaw(): boolean {
+    return true;
+  }
+}
+
+interface TypeOptions extends RawOption {
+  type?: string;
+}
+
+@Command({
+  name: 'services',
+  description: 'List services/hosts of a given type (get_services). Requires --type.',
+})
+export class ServicesCommand extends CommandRunner {
+  constructor(private readonly api: AdmtoolsService, private readonly out: OutputService) {
+    super();
+  }
+  async run(_p: string[], o: TypeOptions): Promise<void> {
+    if (!o.type) throw new ConfigError('--type <type> is required (e.g. domain, vps, dedicated, mysql, postgresql, redis).');
+    this.out.print(await this.api.services(o.type), { raw: o.raw });
+  }
+  @Option({ flags: '-t, --type <type>', description: 'Service type (e.g. domain, vps, dedicated, mysql, postgresql, redis)' })
+  parseType(v: string): string {
+    return v;
+  }
+  @Option({ flags: '-r, --raw', description: 'Compact single-line JSON output' })
+  parseRaw(): boolean {
+    return true;
+  }
+}
+
+@Command({
+  name: 'plans',
+  description: 'List available tariff plans for a service type (get_plans). Requires --type.',
+})
+export class PlansCommand extends CommandRunner {
+  constructor(private readonly api: AdmtoolsService, private readonly out: OutputService) {
+    super();
+  }
+  async run(_p: string[], o: TypeOptions): Promise<void> {
+    if (!o.type) throw new ConfigError('--type <type> is required (e.g. domain, vps, dedicated, mysql, postgresql, redis).');
+    this.out.print(await this.api.plans(o.type), { raw: o.raw });
+  }
+  @Option({ flags: '-t, --type <type>', description: 'Service type (e.g. domain, vps, dedicated, mysql, postgresql, redis)' })
+  parseType(v: string): string {
+    return v;
+  }
+  @Option({ flags: '-r, --raw', description: 'Compact single-line JSON output' })
+  parseRaw(): boolean {
+    return true;
+  }
+}
+
 interface GetIdOptions extends RawOption {
   type?: string;
   name?: string;

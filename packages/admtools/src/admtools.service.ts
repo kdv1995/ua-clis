@@ -42,10 +42,12 @@ export interface AddDnsRecordParams {
  * body; optional GET query params are supported too. The token never touches
  * the constructor or disk.
  *
- * adm.tools wraps every payload in `{ result, response, messages }` and returns
+ * Most actions wrap their payload in `{ result, response, messages }` and return
  * HTTP 200 even on logical failure, so `call()` inspects `result` and throws an
- * ApiError (surfacing `messages`) when it is not true — fail loud rather than
- * returning a misleading success.
+ * ApiError (surfacing `messages`) when it is explicitly `false` — fail loud
+ * rather than returning a misleading success. A few actions (e.g. domain/prices)
+ * return raw, un-enveloped data with no `result` field; those are passed through
+ * unchanged rather than mistaken for a failure.
  */
 @Injectable()
 export class AdmtoolsService {
@@ -113,8 +115,8 @@ export class AdmtoolsService {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
     });
-    if (!envelope || envelope.result !== true) {
-      const detail = AdmtoolsService.formatMessages(envelope?.messages);
+    if (envelope && envelope.result === false) {
+      const detail = AdmtoolsService.formatMessages(envelope.messages);
       throw new ApiError(
         `adm.tools action "${action}" failed${detail ? `: ${detail}` : ''}`,
         400,
@@ -149,6 +151,26 @@ export class AdmtoolsService {
     return this.call<T>('get_id', { type, name });
   }
 
+  /** get_services — list services/hosts of a type (domain, vps, dedicated, mysql, …). */
+  services<T = unknown>(type: string): Promise<AdmEnvelope<T>> {
+    return this.call<T>('get_services', { type });
+  }
+
+  /** get_plans — list available tariff plans for a service type. */
+  plans<T = unknown>(type: string): Promise<AdmEnvelope<T>> {
+    return this.call<T>('get_plans', { type });
+  }
+
+  /** domain/prices — registration/transfer/renewal prices (un-enveloped payload). */
+  domainPrices<T = unknown>(): Promise<AdmEnvelope<T>> {
+    return this.call<T>('domain/prices');
+  }
+
+  /** dns/nameservers_list — name servers for a domain. */
+  dnsNameservers<T = unknown>(domainId: number | string): Promise<AdmEnvelope<T>> {
+    return this.call<T>('dns/nameservers_list', { domain_id: domainId });
+  }
+
   // ── DNS ─────────────────────────────────────────────────────────────────────
 
   /** dns/list — domains managed on the account's DNS servers. */
@@ -180,5 +202,17 @@ export class AdmtoolsService {
   /** dns/record_delete — delete a DNS record by its subdomain id. */
   deleteDnsRecord<T = unknown>(subdomainId: number | string): Promise<AdmEnvelope<T>> {
     return this.call<T>('dns/record_delete', { subdomain_id: subdomainId });
+  }
+
+  // ── Hosting / Mail (list reads) ──────────────────────────────────────────────
+
+  /** hosting/account/list — hosting accounts on the account. */
+  hostingAccounts<T = unknown>(): Promise<AdmEnvelope<T>> {
+    return this.call<T>('hosting/account/list');
+  }
+
+  /** mail/list — mail services on the account. */
+  mailList<T = unknown>(): Promise<AdmEnvelope<T>> {
+    return this.call<T>('mail/list');
   }
 }

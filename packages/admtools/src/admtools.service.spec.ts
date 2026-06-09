@@ -66,9 +66,37 @@ describe('AdmtoolsService', () => {
     });
   });
 
-  it('call() treats a missing result flag as failure', async () => {
-    http.request.mockResolvedValueOnce({ response: {} });
-    await expect(service.balance()).rejects.toBeInstanceOf(ApiError);
+  it('call() passes through un-enveloped responses (no result field) unchanged', async () => {
+    // e.g. domain/prices returns raw data with no { result } wrapper.
+    const raw = { ac: { UAH: { registration: 3270 } } };
+    http.request.mockResolvedValueOnce(raw);
+    await expect(service.domainPrices()).resolves.toEqual(raw);
+  });
+
+  it('services()/plans() send the required type param to get_services/get_plans', async () => {
+    await service.services('hosting');
+    expect(http.request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: 'get_services/', rawBody: 'type=hosting' }),
+    );
+    await service.plans('vps');
+    expect(http.request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: 'get_plans/', rawBody: 'type=vps' }),
+    );
+  });
+
+  it('dnsNameservers() sends domain_id; hostingAccounts()/mailList() are param-free', async () => {
+    await service.dnsNameservers(7);
+    expect(http.request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: 'dns/nameservers_list/', rawBody: 'domain_id=7' }),
+    );
+    await service.hostingAccounts();
+    expect(http.request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: 'hosting/account/list/', rawBody: '' }),
+    );
+    await service.mailList();
+    expect(http.request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: 'mail/list/', rawBody: '' }),
+    );
   });
 
   it('checkDomain() sends the domain as a form field', async () => {

@@ -18,6 +18,11 @@ it is read only from the environment and never written to disk.
 Override the base URL with `ADMTOOLS_BASE_URL` if needed (defaults to
 `https://adm.tools/action`).
 
+The token is valid for **6 months from its last use**, and optional CIDR-based
+IP restrictions can be set in the panel. Requests are rate-limited to **3,600/hour**
+and **28,800/day**; each response carries `x-ratelimit-hour[-remaining]` and
+`x-ratelimit-day[-remaining]` headers.
+
 ## How it works
 
 Every action is a `POST` to `https://adm.tools/action/{action}/` with an
@@ -34,15 +39,24 @@ Add `--raw` to any command for compact single-line JSON. Anything that **mutates
 | Command | Description |
 |---|---|
 | `balance` | Account balance (`billing/balance_get`) |
+| `services --type <t>` | List services/hosts of a type (`get_services`) |
+| `plans --type <t>` | List tariff plans for a type (`get_plans`) |
 | `zones` | Domain zones + pricing (`domain/zones`) |
 | `domain-check <domain>` | Domain availability (`domain/check`) |
+| `domain-prices` | Registration/transfer/renewal prices (`domain/prices`) |
 | `get-id --type <t> --name <v>` | Resolve an object id by value (`get_id`) |
 | `domains` | Domains on the account DNS (`dns/list`) |
 | `dns-records <domainId>` | DNS records for a domain (`dns/records_list`) |
+| `dns-nameservers <domainId>` | Name servers for a domain (`dns/nameservers_list`) |
 | `dns-add <domainId> --type --record --data [--priority] --confirm` | Add a DNS record (`dns/record_add`) |
 | `dns-delete <subdomainId> --confirm` | Delete a DNS record (`dns/record_delete`) |
 | `domain-add-ns <domain> --confirm` | Add a domain to the NS servers (`dns/add_foreign_domain`) |
+| `hosting-accounts` | List hosting accounts (`hosting/account/list`) |
+| `mail-list` | List mail services (`mail/list`) |
 | `call <action> [--data '<json>'] [--query '<json>']` | Call any other action directly |
+
+`--type` values for `services`/`plans` (verified): `domain`, `vps`, `dedicated`,
+`mysql`, `postgresql`, `redis`, `manticore`, `rabbitmq`, `storage`.
 
 DNS record types for `dns-add`: `A, AAAA, ALIAS, CAA, CNAME, MX, NS, TXT`. Use
 `@` as the record name to target the apex domain.
@@ -77,7 +91,9 @@ ua-admtools call domain/check --data '{"domain":"example.com.ua"}'
 - `2` configuration error (e.g. missing `ADMTOOLS_TOKEN`, bad `--data`/`--query` JSON)
 - `3` confirmation required (a write command run without `--confirm`)
 
-> Typed commands cover the billing/domain/DNS surface from the official adm.tools
-> API client. The full catalogue (hosting, mail, VPS, SSL, …) is reachable via
-> `call`; see the docs at <https://epp.ua>. `domain-check` exits non-zero for a
-> taken domain — the reason is in `body.messages`.
+> Typed commands cover the common account/domain/DNS/mail reads and writes. The
+> full catalogue — **~672 actions across 22 modules** (hosting, mail, VPS,
+> dedicated, managed databases, cloud, storage, DDoS protection, …) — is
+> documented in [API-METHODS.md](./API-METHODS.md) and reachable via `call`.
+> `domain-check` exits non-zero for a taken domain — the reason is in
+> `body.messages`.
