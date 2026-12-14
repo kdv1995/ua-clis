@@ -119,7 +119,19 @@ on 429/5xx, normalized `ApiError`), `OutputService` (JSON stdout/stderr), `requi
 `firstEnv`/`parseJson`, the error taxonomy (`CliError`/`ConfigError`/`ApiError`), `CoreModule`,
 and `runCli` (bootstraps nest-commander with `--help`/`--version`/error handling).
 
-## Quick start
+## Install
+
+Each CLI is its own npm package — install only what you need:
+
+```bash
+npm i -g @ua-cli/nbu @ua-cli/novaposhta @ua-cli/monobank
+ua-nbu rates --raw
+export NOVA_POSHTA_API_KEY=...; ua-np track 59000000000000
+```
+
+Or run without installing: `npx -p @ua-cli/nbu ua-nbu rates`.
+
+## Quick start (from source)
 
 ```bash
 git clone https://github.com/kdv1995/ua-clis && cd ua-clis

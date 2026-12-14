@@ -3,6 +3,24 @@
   "version": "0.1.0",
   "description": "CLI for the monobank acquiring (Merchant) API — invoices, refunds, statements, wallets.",
   "license": "MIT",
+  "author": "kdv1995",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kdv1995/ua-clis.git",
+    "directory": "packages/monobank"
+  },
+  "homepage": "https://github.com/kdv1995/ua-clis/tree/main/packages/monobank#readme",
+  "bugs": {
+    "url": "https://github.com/kdv1995/ua-clis/issues"
+  },
+  "keywords": [
+    "ukraine",
+    "ukrainian",
+    "cli",
+    "ai-agents",
+    "api-client",
+    "monobank"
+  ],
   "bin": {
     "ua-monobank": "dist/main.js",
     "ua-mono": "dist/main.js"
@@ -30,5 +48,11 @@
     "jest": "^29.7.0",
     "ts-jest": "^29.2.5",
     "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

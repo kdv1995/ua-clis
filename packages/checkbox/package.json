@@ -3,6 +3,24 @@
   "version": "0.1.0",
   "description": "CLI for the Checkbox ПРРО fiscalization API (cashier signin, shifts, receipts, reports).",
   "license": "MIT",
+  "author": "kdv1995",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kdv1995/ua-clis.git",
+    "directory": "packages/checkbox"
+  },
+  "homepage": "https://github.com/kdv1995/ua-clis/tree/main/packages/checkbox#readme",
+  "bugs": {
+    "url": "https://github.com/kdv1995/ua-clis/issues"
+  },
+  "keywords": [
+    "ukraine",
+    "ukrainian",
+    "cli",
+    "ai-agents",
+    "api-client",
+    "checkbox"
+  ],
   "bin": {
     "ua-checkbox": "dist/main.js",
     "ua-cb": "dist/main.js"
@@ -30,5 +48,11 @@
     "jest": "^29.7.0",
     "ts-jest": "^29.2.5",
     "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

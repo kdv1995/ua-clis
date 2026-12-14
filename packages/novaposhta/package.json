@@ -3,6 +3,24 @@
   "version": "0.1.0",
   "description": "CLI for the Nova Poshta API 2.0 (tracking, address directories, pricing, waybills).",
   "license": "MIT",
+  "author": "kdv1995",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kdv1995/ua-clis.git",
+    "directory": "packages/novaposhta"
+  },
+  "homepage": "https://github.com/kdv1995/ua-clis/tree/main/packages/novaposhta#readme",
+  "bugs": {
+    "url": "https://github.com/kdv1995/ua-clis/issues"
+  },
+  "keywords": [
+    "ukraine",
+    "ukrainian",
+    "cli",
+    "ai-agents",
+    "api-client",
+    "novaposhta"
+  ],
   "bin": {
     "ua-novaposhta": "dist/main.js",
     "ua-np": "dist/main.js"
@@ -30,5 +48,11 @@
     "jest": "^29.7.0",
     "ts-jest": "^29.2.5",
     "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

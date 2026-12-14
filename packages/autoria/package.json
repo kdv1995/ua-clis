@@ -3,6 +3,24 @@
   "version": "0.1.0",
   "description": "CLI for the AUTO.RIA (RIA developers) API — ad info, search, VIN/plate lookup, average price, and dictionaries.",
   "license": "MIT",
+  "author": "kdv1995",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kdv1995/ua-clis.git",
+    "directory": "packages/autoria"
+  },
+  "homepage": "https://github.com/kdv1995/ua-clis/tree/main/packages/autoria#readme",
+  "bugs": {
+    "url": "https://github.com/kdv1995/ua-clis/issues"
+  },
+  "keywords": [
+    "ukraine",
+    "ukrainian",
+    "cli",
+    "ai-agents",
+    "api-client",
+    "autoria"
+  ],
   "bin": {
     "ua-autoria": "dist/main.js",
     "ua-ria": "dist/main.js"
@@ -30,5 +48,11 @@
     "jest": "^29.7.0",
     "ts-jest": "^29.2.5",
     "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

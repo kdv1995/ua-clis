@@ -3,6 +3,24 @@
   "version": "0.1.0",
   "description": "CLI for the Horoshop / Cartum e-commerce store API (products/users/orders export & import, token auth).",
   "license": "MIT",
+  "author": "kdv1995",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kdv1995/ua-clis.git",
+    "directory": "packages/horoshop"
+  },
+  "homepage": "https://github.com/kdv1995/ua-clis/tree/main/packages/horoshop#readme",
+  "bugs": {
+    "url": "https://github.com/kdv1995/ua-clis/issues"
+  },
+  "keywords": [
+    "ukraine",
+    "ukrainian",
+    "cli",
+    "ai-agents",
+    "api-client",
+    "horoshop"
+  ],
   "bin": {
     "ua-horoshop": "dist/main.js"
   },
@@ -29,5 +47,11 @@
     "jest": "^29.7.0",
     "ts-jest": "^29.2.5",
     "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
