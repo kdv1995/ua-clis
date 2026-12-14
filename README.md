@@ -1,5 +1,13 @@
 # ua-clis — Terminal CLIs for Ukrainian company APIs
 
+[![CI](https://github.com/kdv1995/ua-clis/actions/workflows/ci.yml/badge.svg)](https://github.com/kdv1995/ua-clis/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![CLIs](https://img.shields.io/badge/CLIs-50-informational)
+![Tests](https://img.shields.io/badge/tests-1171%20passing-brightgreen)
+
+> Nova Poshta, Ukrposhta, monobank, PrivatBank, LiqPay, Prozorro, Checkbox (ПРРО), OLX, Prom,
+> Rozetka, NBU, data.gov.ua and 38 more — one consistent, scriptable, agent-friendly interface.
+
 A pnpm monorepo of **50 standalone CLIs** wrapping the official APIs of Ukrainian
 platforms (logistics, payments, marketplaces, classifieds, auto/realty, tenders,
 open data, government, finance, jobs, SMS/telephony, CRM, fiscal, pharmacy), built
@@ -111,12 +119,26 @@ on 429/5xx, normalized `ApiError`), `OutputService` (JSON stdout/stderr), `requi
 `firstEnv`/`parseJson`, the error taxonomy (`CliError`/`ConfigError`/`ApiError`), `CoreModule`,
 and `runCli` (bootstraps nest-commander with `--help`/`--version`/error handling).
 
+## Quick start
+
+```bash
+git clone https://github.com/kdv1995/ua-clis && cd ua-clis
+pnpm install && pnpm -r build
+
+# no credentials needed:
+node packages/nbu/dist/main.js --help
+node packages/prozorro/dist/main.js --help
+```
+
+Every CLI prints `--help`, returns JSON, and uses the same exit codes — so an AI agent
+(Codex, Claude Code, etc.) can drive all 50 platforms with one mental model.
+
 ## Develop
 
 ```bash
 pnpm install        # link the workspace
 pnpm -r build       # tsc all packages (core first)
-pnpm -r test        # jest all packages (1127 tests, mock-only — no network)
+pnpm -r test        # jest all packages (1171 tests, mock-only — no network)
 ```
 
 Run a single CLI in dev:
@@ -143,7 +165,12 @@ mock-only (mock `HttpClient`; unit-test commands by direct instantiation).
 
 ## Status & caveats
 
-All 18 packages build clean and pass tests (mock-only). Endpoint paths and request/response
+All 51 packages (50 CLIs + core) build clean and pass tests (mock-only, run in CI on Node 20 and 22). Endpoint paths and request/response
 shapes follow each platform's documented surface; several (Ukrposhta, YouControl, Clarity,
 Portmone) are contract- or Swagger-gated — verify exact paths/auth against the live developer
 portal before production. The `call` command exists precisely to reach methods not yet typed.
+
+## Contributing & license
+
+Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md). Security issues: [`SECURITY.md`](SECURITY.md).
+Released under the [MIT License](LICENSE).

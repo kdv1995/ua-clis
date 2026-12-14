@@ -1,0 +1,28 @@
+name: Bug report
+description: A CLI returns wrong data, crashes, or an endpoint changed
+labels: [bug]
+body:
+  - type: input
+    id: package
+    attributes:
+      label: Package
+      placeholder: "@ua-cli/novaposhta"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      description: Remove tokens, keys and personal data.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output (stdout/stderr) and exit code
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Node version / OS
